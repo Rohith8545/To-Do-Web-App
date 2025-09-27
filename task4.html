@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+    .app-container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .task-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .task-form input, .task-form button, .task-form select {
+      padding: 8px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .task-form button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    .task-form button:hover {
+      background: #45a049;
+    }
+    .task-list {
+      list-style: none;
+      padding: 0;
+    }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafafa;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+    .task-item.completed span {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .actions button {
+      margin-left: 5px;
+      padding: 5px 8px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .edit { background: #2196F3; color: white; }
+    .delete { background: #f44336; color: white; }
+    .complete { background: #4CAF50; color: white; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <h2>📝 To-Do App</h2>
+    <div class="task-form">
+      <input type="text" id="taskInput" placeholder="Enter task" required>
+      <input type="datetime-local" id="taskDateTime">
+      <select id="taskList">
+        <option value="Personal">Personal</option>
+        <option value="Work">Work</option>
+        <option value="Others">Others</option>
+      </select>
+      <button onclick="addTask()">Add Task</button>
+    </div>
+    <ul id="taskContainer" class="task-list"></ul>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function renderTasks() {
+      const container = document.getElementById("taskContainer");
+      container.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = `task-item ${task.completed ? 'completed' : ''}`;
+        
+        li.innerHTML = `
+          <span>${task.text} <small>[${task.list}]</small> <br>
+          <small>${task.dateTime || ''}</small></span>
+          <div class="actions">
+            <button class="complete" onclick="toggleComplete(${index})">${task.completed ? 'Undo' : 'Complete'}</button>
+            <button class="edit" onclick="editTask(${index})">Edit</button>
+            <button class="delete" onclick="deleteTask(${index})">Delete</button>
+          </div>
+        `;
+        container.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const text = document.getElementById("taskInput").value.trim();
+      const dateTime = document.getElementById("taskDateTime").value;
+      const list = document.getElementById("taskList").value;
+
+      if (text === "") return alert("Please enter a task");
+
+      tasks.push({ text, dateTime, list, completed: false });
+      document.getElementById("taskInput").value = "";
+      document.getElementById("taskDateTime").value = "";
+      renderTasks();
+    }
+
+    function toggleComplete(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    function editTask(index) {
+      const newTask = prompt("Edit your task:", tasks[index].text);
+      if (newTask !== null && newTask.trim() !== "") {
+        tasks[index].text = newTask.trim();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(index) {
+      if (confirm("Delete this task?")) {
+        tasks.splice(index, 1);
+        renderTasks();
+      }
+    }
+  </script>
+</body>
+</html>
